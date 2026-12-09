@@ -5,6 +5,8 @@ Aplikasi statis HTML/CSS/JavaScript. Tidak membutuhkan Google Apps Script, Node.
 ## Fitur
 - Tiga karakter dewasa dibuat AI saat game baru dimulai.
 - Narasi per giliran melalui Gemini Interactions API.
+- Statistik pemain dan seluruh karakter dikirim ke Gemini pada setiap giliran.
+- Ringkasan kontinuitas cerita diperbarui oleh Gemini dan disimpan bersama progres, sehingga AI dapat melanjutkan cerita tanpa mengirim seluruh riwayat panjang.
 - Statistik relasi dan pilihan tindakan.
 - Save game di `localStorage` browser.
 - Gemini API key dimasukkan oleh pengguna dan disimpan hanya di `sessionStorage` tab aktif.
