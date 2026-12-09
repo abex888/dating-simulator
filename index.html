@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10131b">
+<meta name="description" content="Dating Simulator — cerita interaktif berbasis Gemini AI.">
+<title>Dating Simulator</title>
+<style>
+:root{--bg:#10131b;--panel:#191f2c;--panel2:#222a3a;--line:#343e52;--text:#f2f4f8;--muted:#a9b3c5;--accent:#e8a4c4;--accent2:#c47ca4;--good:#7fd6ae;--bad:#f08f95}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#10131b,#191625);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.app{max-width:1200px;margin:auto;padding:18px}.header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.title{font-size:clamp(22px,4vw,34px);font-weight:900;letter-spacing:.08em}.subtitle{color:var(--muted);font-size:13px}.layout{display:grid;grid-template-columns:1fr 1.3fr;gap:14px}.panel{background:rgba(25,31,44,.96);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}.panel h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:#f0c4da;margin:0 0 12px}.row{display:flex;gap:10px;align-items:center}.row>*{min-width:0}.field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;flex:1}.field label,.small-label{font-size:12px;color:var(--muted)}input,select,button{font:inherit}input,select{background:#101621;border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--text);width:100%}button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 12px;transition:.15s}button:hover{border-color:var(--accent);transform:translateY(-1px)}button.primary{background:var(--accent2);border-color:var(--accent2);color:#180f17;font-weight:800}button:disabled{opacity:.45;cursor:not-allowed;transform:none}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.target-list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.target{padding:10px 8px;text-align:left}.target.active{border-color:var(--accent);background:#34283b;box-shadow:0 0 0 1px var(--accent) inset}.avatar{height:64px;width:64px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,#59405b,#263d53);margin-bottom:8px}.target strong{display:block}.target small{color:var(--muted)}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#121824;border:1px solid #2b3446;border-radius:10px;padding:10px}.stat-top{display:flex;justify-content:space-between;gap:8px;font-size:12px}.bar{height:6px;border-radius:9px;background:#30384a;margin-top:7px;overflow:hidden}.bar span{display:block;height:100%;background:linear-gradient(90deg,#bb7ca7,#f0c4da);width:0%}.story{height:380px;overflow:auto;background:#111722;border:1px solid var(--line);border-radius:12px;padding:16px;white-space:pre-wrap;line-height:1.75}.story:empty:before{content:"Cerita akan muncul di sini setelah permainan dimulai.";color:var(--muted)}.story p{margin:0 0 12px}.meta{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}.pill{border:1px solid var(--line);background:#121824;color:var(--muted);padding:4px 8px;border-radius:20px;font-size:12px}.section{margin-top:14px}.note{color:var(--muted);font-size:12px}.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.status-item{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #2a3242;font-size:13px}.status-item span:first-child{color:var(--muted)}.footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}.error{color:#ffb3b7;font-size:13px;white-space:pre-wrap}.success{color:var(--good)}.hidden{display:none!important}
+.custom-action{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.custom-action textarea{display:block;width:100%;min-height:94px;resize:vertical;background:#101621;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);font:inherit;line-height:1.5}.custom-action textarea:focus,input:focus,select:focus{outline:2px solid var(--accent2);outline-offset:1px}.custom-action .send-row{display:flex;gap:8px;align-items:center;margin-top:8px}.custom-action .send-row button{min-height:44px}.custom-action .send-row .primary{flex:0 0 auto}.custom-action .hint{font-size:12px;color:var(--muted);margin:6px 0 0}.target{min-height:100px;touch-action:manipulation}button,input,textarea,select{touch-action:manipulation}
+@media(max-width:800px){.layout{grid-template-columns:1fr;gap:10px}.story{height:38vh;min-height:260px;max-height:420px;padding:13px}.app{padding:10px}.header{align-items:stretch;flex-direction:column;gap:10px}.header>.row{width:100%}.header>.row button{flex:1;min-height:44px}.title{font-size:24px}.panel{padding:13px;border-radius:14px}.panel h2{font-size:14px}.target-list{gap:7px}.target{padding:10px 6px;min-height:100px}.avatar{width:44px;height:44px;font-size:22px;margin-bottom:6px}.target strong{font-size:13px}.target small{font-size:11px}.stats{gap:7px}.stat{padding:8px}.stat-top{font-size:11px}.actions{grid-template-columns:1fr 1fr;gap:7px}.actions button{min-height:48px;padding:10px 8px;font-size:13px;line-height:1.35}.status-grid{grid-template-columns:1fr 1fr}.meta{gap:5px}.pill{font-size:11px}.custom-action textarea{min-height:110px;font-size:16px}.custom-action .send-row{align-items:stretch}.custom-action .send-row button{min-height:48px}.footer{align-items:flex-start}.note{line-height:1.4}}
+@media(max-width:380px){.target-list{grid-template-columns:1fr}.target{display:flex;align-items:center;gap:10px;min-height:64px;text-align:left}.target .avatar{flex:0 0 42px;margin:0}.actions{grid-template-columns:1fr}.status-grid{grid-template-columns:1fr}.custom-action .send-row{flex-direction:column}.custom-action .send-row button{width:100%}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div><div class="title">DATING SIMULATOR</div><div class="subtitle">Cerita interaktif • pilihan punya konsekuensi</div></div>
+    <div class="row" style="flex-wrap:wrap"><button id="settingsBtn">API Key</button><button id="saveBtn">Simpan</button><button id="resetBtn">Game Baru</button></div>
+  </header>
+  <div class="layout">
+    <aside>
+      <section class="panel">
+        <h2>Profil Pemain</h2>
+        <div class="field"><label for="playerName">Nama pemain (bisa diubah)</label><input id="playerName" maxlength="50" value="Alex"></div>
+        <div class="stats" id="playerStats"></div>
+        <div class="section">
+          <h2>Pilih Target</h2>
+          <div class="target-list" id="targetList"></div>
+          <p class="note">Semua karakter dalam game ini adalah orang dewasa. Setiap target memiliki progres hubungan masing-masing.</p>
+        </div>
+      </section>
+      <section class="panel section">
+        <h2>Statistik Target</h2>
+        <div class="field"><label>Target aktif</label><input id="targetName" disabled></div>
+        <div class="status-grid" id="relationshipStatus"></div>
+        <div class="stats section" id="targetStats"></div>
+      </section>
+    </aside>
+    <main>
+      <section class="panel">
+        <div class="meta"><span class="pill" id="locationPill">Lokasi belum ditentukan</span><span class="pill" id="datePill">Hari 1</span><span class="pill" id="timePill">08.30</span></div>
+        <h2>Cerita</h2>
+        <div id="story" class="story" aria-live="polite"></div>
+        <div class="footer"><span id="turnLabel" class="note">Giliran 0</span><span id="busyLabel" class="note"></span></div>
+        <div id="error" class="error section"></div>
+      </section>
+      <section class="panel section">
+        <h2>Menu Tindakan</h2>
+        <div class="actions" id="actionButtons">
+          <button data-action="Sapa dengan ramah dan sopan">Sapa dengan ramah</button>
+          <button data-action="Tanyakan hal yang sedang ia lakukan atau perhatikan">Mulai obrolan</button>
+          <button data-action="Bagikan sedikit cerita tentang diri sendiri">Ceritakan tentang diri</button>
+          <button data-action="Tanyakan minat atau kegiatan yang ia sukai">Tanyakan minatnya</button>
+          <button data-action="Berikan pujian yang sopan dan tidak berlebihan">Pujian sederhana</button>
+          <button data-action="Minta maaf dan beri ruang jika ia terlihat tidak nyaman">Minta maaf / beri ruang</button>
+          <button data-action="Ajak melakukan aktivitas publik yang wajar, tanpa menekan">Ajak aktivitas</button>
+          <button data-action="Akhiri percakapan dengan sopan untuk saat ini">Akhiri percakapan</button>
+        </div>
+        <div class="custom-action">
+          <label for="customAction" class="small-label">Atau ketik tindakan sendiri</label>
+          <textarea id="customAction" maxlength="500" placeholder="Contoh: Aku memperkenalkan diri, lalu bertanya apakah dia sering datang ke tempat ini."></textarea>
+          <div class="send-row"><button id="sendCustomAction" class="primary">Kirim tindakan</button><span class="hint">Maksimal 500 karakter. Enter untuk baris baru; Ctrl+Enter untuk mengirim.</span></div>
+        </div>
+        <p class="note">Tindakan romantis hanya terbuka sesuai perkembangan hubungan dan kenyamanan. Penolakan harus dihormati.</p>
+      </section>
+    </main>
+  </div>
+  <div class="footer"><span class="note">Progres tersimpan di browser ini (localStorage).</span><span class="note">Gemini API dipanggil langsung dari browser.</span></div>
+</div>
+
+  <section id="settingsPanel" class="panel section hidden" style="max-width:600px;margin:14px auto">
+    <h2>Pengaturan Gemini API</h2>
+    <p class="note">Masukkan API key milikmu. Key hanya disimpan sementara di tab browser ini (sessionStorage), bukan di GitHub atau localStorage.</p>
+    <div class="field"><label for="apiKeyInput">Gemini API Key</label><input id="apiKeyInput" type="password" autocomplete="off" placeholder="Tempel API key Gemini di sini"></div>
+    <div class="row" style="flex-wrap:wrap"><button id="saveKeyBtn" class="primary">Simpan di sesi ini</button><button id="clearKeyBtn">Hapus API Key</button><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Buat API key di Google AI Studio</a></div>
+    <p class="note">Peringatan: karena aplikasi ini berjalan sepenuhnya di browser, API key tetap dapat dilihat oleh pengguna perangkat melalui Developer Tools. Jangan gunakan key dengan hak akses luas atau bagikan key pribadi.</p>
+    <div id="keyStatus" class="note"></div>
+  </section>
+
+<script>const STORAGE_KEY='datingSimulatorSinglePlayer_v1';
+const API_KEY_STORAGE='datingSimulatorGeminiKey_session';
+const GEMINI_MODEL='gemini-3.1-flash-lite';
+const GEMINI_ENDPOINT='https://generativelanguage.googleapis.com/v1beta/interactions';
+const locations=['halte bus kota','perpustakaan umum','taman kota','toko buku','pameran komunitas','alun-alun','pasar akhir pekan','galeri publik'];
+let game;
+function rand(a){return a[Math.floor(Math.random()*a.length)]}
+function clamp(value,min,max){const n=Number(value);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):min}
+function getApiKey(){return sessionStorage.getItem(API_KEY_STORAGE)||''}
+function setBusy(b){document.getElementById('busyLabel').textContent=b?'Gemini sedang menulis cerita…':'';document.querySelectorAll('#actionButtons button,#targetList button').forEach(x=>x.disabled=b||!game||game.dead);document.getElementById('sendCustomAction').disabled=b||!game||game.dead;document.getElementById('customAction').disabled=b||!game||game.dead;document.getElementById('resetBtn').disabled=b}
+function flash(msg,kind=''){const el=document.getElementById('error');el.className=kind==='success'?'success section':'error section';el.textContent=msg}
+function setKeyStatus(msg){document.getElementById('keyStatus').textContent=msg}
+function toggleSettings(show){document.getElementById('settingsPanel').classList.toggle('hidden',!show);if(show)document.getElementById('apiKeyInput').value=getApiKey()}
+async function callGemini(input){
+  const key=getApiKey(); if(!key) throw new Error('API key belum diatur. Klik tombol API Key dan masukkan Gemini API key.');
+  let response;
+  try{response=await fetch(GEMINI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({model:GEMINI_MODEL,input})});}
+  catch(e){throw new Error('Tidak dapat menghubungi Gemini API. Periksa koneksi internet atau kebijakan browser. '+(e.message||''));}
+  const raw=await response.text();let data;try{data=JSON.parse(raw)}catch(e){throw new Error('Respons Gemini tidak dapat dibaca (HTTP '+response.status+').')}
+  if(!response.ok){const msg=data.error&&data.error.message?data.error.message:'HTTP '+response.status;throw new Error('Gemini API gagal: '+msg)}
+  const texts=[];(data.steps||[]).forEach(step=>{if(step.type==='model_output'&&Array.isArray(step.content))step.content.forEach(part=>{if(part.type==='text'&&part.text)texts.push(part.text)})});
+  const output=texts.join('\n').trim();if(!output)throw new Error('Gemini tidak mengembalikan teks. Coba lagi.');return {text:output,model:data.model||GEMINI_MODEL};
+}
+function parseJsonOutput(output){let clean=output.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'').trim();try{return JSON.parse(clean)}catch(e){const first=clean.indexOf('{'),last=clean.lastIndexOf('}');if(first<0||last<=first)throw new Error('Format JSON dari Gemini tidak valid.');try{return JSON.parse(clean.slice(first,last+1))}catch(err){throw new Error('Data karakter Gemini gagal diproses.')}}}
+function makeTargetFromAI(c){return {name:String(c.name),age:Number(c.age),description:String(c.description),vibe:String(c.vibe||''),relationship:'Stranger',affection:5+Math.floor(Math.random()*8),comfort:10+Math.floor(Math.random()*10),trust:5+Math.floor(Math.random()*8),attraction:Math.floor(Math.random()*7),stamina:85+Math.floor(Math.random()*16),obedience:0}}
+async function newGame(){
+  if(!getApiKey()){toggleSettings(true);flash('Masukkan Gemini API key terlebih dahulu.');return}
+  const playerName=document.getElementById('playerName').value.trim()||'Alex';const location=rand(locations);
+  game={playerName,player:{stamina:100,money:500000},location,day:1,dateLabel:new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),timeLabel:'08.30',turn:0,activeTarget:0,targets:[],story:'',dead:false};
+  flash('');setBusy(true);
+  const prompt=['Buat data awal untuk Dating Simulator berbahasa Indonesia.','Semua karakter wanita harus berusia dewasa, minimal 21 tahun.','Buat TEPAT tiga karakter wanita yang berbeda.','Nama dibuat kreatif oleh AI. Setiap karakter memiliki nama, usia, deskripsi kepribadian, dan vibe.','Usia berupa angka antara 21 dan 40. Deskripsi singkat, realistis, dan berbeda. Jangan membuat ketiganya langsung tertarik kepada pemain.','Buat cerita pembuka 2–5 paragraf pendek yang memperkenalkan ketiga karakter di lokasi yang diberikan. Gunakan narator orang ketiga dan bahasa Indonesia alami.','Jangan menambahkan karakter wanita keempat atau teks di luar JSON.','Kembalikan JSON: {"characters":[{"name":"Nama","age":25,"description":"Deskripsi","vibe":"Kesan"}],"story":"Cerita pembuka"}','Nama pemain: '+playerName,'Lokasi: '+location].join('\n');
+  try{const res=await callGemini(prompt);const data=parseJsonOutput(res.text);if(!Array.isArray(data.characters)||data.characters.length!==3||typeof data.story!=='string'||!data.story.trim())throw new Error('Gemini harus mengembalikan tiga karakter dan cerita pembuka.');const chars=data.characters.map(c=>{const age=Number(c.age);if(!c.name||!c.description||!Number.isFinite(age)||age<21||age>40)throw new Error('Data salah satu karakter tidak valid.');return makeTargetFromAI(c)});if(new Set(chars.map(c=>c.name.toLocaleLowerCase('id-ID'))).size!==3)throw new Error('Gemini menghasilkan nama karakter duplikat. Coba lagi.');game.targets=chars;game.story=data.story.trim();game.turn=1;saveGame(false);render();}
+  catch(err){game=null;flash(err.message||String(err));}finally{setBusy(false)}
+}
+function active(){return game.targets[game.activeTarget]}
+function saveGame(show=true){try{if(!game)throw new Error('Belum ada permainan.');localStorage.setItem(STORAGE_KEY,JSON.stringify(game));if(show)flash('Progres disimpan di browser.','success')}catch(e){if(show)flash(e.message||'Tidak dapat menyimpan progres browser.')}}
+function loadGame(){try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){game=JSON.parse(raw);if(!game||!Array.isArray(game.targets)||!game.targets.length){game=null;return false}return true}}catch(e){}return false}
+function barStat(label,value){return `<div class="stat"><div class="stat-top"><span>${label}</span><strong>${Math.round(value)}/100</strong></div><div class="bar"><span style="width:${Math.max(0,Math.min(100,value))}%"></span></div></div>`}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){if(!game)return;document.getElementById('playerName').value=game.playerName||'Alex';document.getElementById('playerStats').innerHTML=barStat('Stamina',game.player.stamina)+barStat('Kondisi',game.dead?0:100);document.getElementById('targetList').innerHTML=game.targets.map((t,i)=>`<button class="target ${i===game.activeTarget?'active':''}" data-target="${i}"><div class="avatar">${['🌷','🌙','🌼'][i]}</div><strong>${esc(t.name)}</strong><small>${esc(t.relationship)}</small></button>`).join('');document.getElementById('targetName').value=active().name;document.getElementById('relationshipStatus').innerHTML=[['Status',active().relationship],['Rasa suka',active().affection+'/100'],['Kenyamanan',active().comfort+'/100'],['Kepercayaan',active().trust+'/100']].map(x=>`<div class="status-item"><span>${x[0]}</span><strong>${x[1]}</strong></div>`).join('');document.getElementById('targetStats').innerHTML=barStat('Ketertarikan',active().attraction)+barStat('Stamina target',active().stamina)+barStat('Kemauan bekerja sama',active().obedience);document.getElementById('locationPill').textContent=game.location;document.getElementById('datePill').textContent=`Hari ${game.day} • ${game.dateLabel}`;document.getElementById('timePill').textContent=game.timeLabel;document.getElementById('story').textContent=game.story;document.getElementById('turnLabel').textContent=`Giliran ${game.turn}`;document.querySelectorAll('#actionButtons button').forEach(b=>b.disabled=game.dead)}
+function advanceTime(){let mins=30,[h,m]=game.timeLabel.split('.').map(Number);m+=mins;while(m>=60){h++;m-=60}if(h>=24){h=0;game.day++;game.dateLabel=new Date(Date.now()+(game.day-1)*86400000).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}game.timeLabel=String(h).padStart(2,'0')+'.'+String(m).padStart(2,'0');game.player.stamina=Math.max(0,game.player.stamina-2);active().stamina=Math.max(0,active().stamina-1)}
+function applyChoice(action){const t=active(),a=action.toLowerCase();if(a.includes('sapa')||a.includes('obrolan')||a.includes('tanyakan')){t.comfort=Math.min(100,t.comfort+2);t.trust=Math.min(100,t.trust+1);t.affection=Math.min(100,t.affection+1)}if(a.includes('pujian')){if(t.comfort>=35){t.affection=Math.min(100,t.affection+3);t.attraction=Math.min(100,t.attraction+2)}else t.comfort=Math.max(0,t.comfort-1)}if(a.includes('minta maaf')){t.comfort=Math.min(100,t.comfort+5);t.trust=Math.min(100,t.trust+3)}if(a.includes('aktivitas')){if(t.trust>=45&&t.comfort>=45)t.affection=Math.min(100,t.affection+4);else t.comfort=Math.max(0,t.comfort-1)}if(a.includes('akhiri'))game.player.stamina=Math.min(100,game.player.stamina+3);t.obedience=Math.round((t.trust+t.comfort)/2);if(t.affection>=70&&t.trust>=60&&t.comfort>=60)t.relationship='Kekasih';else if(t.affection>=45&&t.trust>=35)t.relationship='TTM';else if(t.affection>=20||t.trust>=20)t.relationship='Kenalan'}
+async function requestStory(action){if(!game||!active())return;flash('');setBusy(true);const previousStory=game.story;game.playerName=document.getElementById('playerName').value.trim()||'Alex';const state={playerName:game.playerName,location:game.location,day:game.day,dateLabel:game.dateLabel,timeLabel:game.timeLabel,target:{name:active().name,age:active().age,description:active().description,relationship:active().relationship,affection:active().affection,comfort:active().comfort,trust:active().trust,attraction:active().attraction,stamina:active().stamina},player:{stamina:game.player.stamina,money:game.player.money},story:previousStory,turn:game.turn};const systemPrompt=['DATING SIMULATOR — ATURAN NARASI','Gunakan narator murni sudut pandang orang ketiga. Jangan menyebut persona AI atau menjelaskan aturan di luar cerita.','Gunakan bahasa Indonesia gaul yang alami. Perbanyak dialog hidup, tetapi jangan membuat semua tokoh langsung tertarik.','Semua karakter romantis adalah orang dewasa minimal 21 tahun.','Hubungan berkembang realistis dari Stranger, Kenalan, TTM, lalu Kekasih. Hormati batas pribadi, persetujuan, dan penolakan. Jangan membuat karakter menyetujui sentuhan atau ciuman tanpa kenyamanan dan persetujuan masuk akal.','Romansa berkembang bertahap. Adegan intim harus non-eksplisit.','Jangan mengubah statistik secara langsung; narasi harus sesuai statistik.','Jangan mengubah nama pemain atau target, pindah lokasi tanpa alasan, atau mengulang seluruh cerita sebelumnya.','Setiap giliran tulis 2–5 paragraf pendek dengan dialog, lalu tutup dengan satu pertanyaan/ketegangan yang memancing pilihan berikutnya. Jangan membuat daftar pilihan.','Game tidak memiliki ending menang/kalah. Simulasi hanya berhenti jika karakter pemain meninggal; jangan membuat kematian mendadak tanpa rangkaian sebab masuk akal.'].join('\n');const prompt=systemPrompt+'\n\nKEADAAN GAME SAAT INI:\n'+JSON.stringify(state,null,2)+'\n\nTINDAKAN PEMAIN PADA GILIRAN INI:\n'+String(action||'Mulai permainan').slice(0,500)+'\n\nTulis kelanjutan cerita saja dalam bahasa Indonesia.';try{const res=await callGemini(prompt);game.story=res.text;game.turn++;advanceTime();saveGame(false);render()}catch(err){flash(err.message||String(err));render()}finally{setBusy(false)}}
+function startStory(){requestStory('Mulai permainan. Gambarkan tempat publik nonkencan yang dipilih, lalu perkenalkan tiga wanita dewasa yang terlihat secara kebetulan. Jangan langsung membuat mereka tertarik pada pemain. Akhiri dengan momen ketika pemain dapat memilih siapa yang akan disapa.')}
+function sendCustomAction(){const field=document.getElementById('customAction'),action=field.value.trim();if(!action){field.focus();flash('Ketik tindakan terlebih dahulu.');return}if(action.length>500){flash('Tindakan terlalu panjang. Maksimal 500 karakter.');return}if(!game||game.dead){flash('Permainan belum tersedia atau sudah berhenti.');return}applyChoice(action);field.value='';requestStory('Tindakan bebas yang diketik pemain: '+action+'. Perlakukan ini sebagai tindakan yang dicoba pemain, bukan fakta yang pasti berhasil. Tampilkan reaksi realistis target, konsekuensi masuk akal, dan hormati batas pribadi. Status target: '+active().relationship+', rasa suka '+active().affection+'/100, kenyamanan '+active().comfort+'/100, kepercayaan '+active().trust+'/100.')}
+document.getElementById('settingsBtn').addEventListener('click',()=>toggleSettings(document.getElementById('settingsPanel').classList.contains('hidden')));
+document.getElementById('saveKeyBtn').addEventListener('click',()=>{const key=document.getElementById('apiKeyInput').value.trim();if(!key){setKeyStatus('API key kosong.');return}sessionStorage.setItem(API_KEY_STORAGE,key);setKeyStatus('API key disimpan sementara di tab ini.');flash('API key siap digunakan.','success')});
+document.getElementById('clearKeyBtn').addEventListener('click',()=>{sessionStorage.removeItem(API_KEY_STORAGE);document.getElementById('apiKeyInput').value='';setKeyStatus('API key telah dihapus dari sesi browser.');});
+document.getElementById('playerName').addEventListener('change',()=>{if(game){game.playerName=document.getElementById('playerName').value.trim()||'Alex';saveGame(false);render()}});
+document.getElementById('targetList').addEventListener('click',e=>{const b=e.target.closest('[data-target]');if(!b||!game||document.getElementById('busyLabel').textContent)return;game.activeTarget=Number(b.dataset.target);saveGame(false);render();requestStory('Pemain memusatkan perhatian pada '+active().name+' dan memulai interaksi dari status '+active().relationship+'. Lanjutkan dari adegan terakhir tanpa mengulang perkenalan tiga wanita.')});
+document.getElementById('actionButtons').addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b||b.disabled||!game)return;const action=b.dataset.action;applyChoice(action);requestStory('Pemain memilih tindakan: '+action+'. Status target saat ini: '+active().relationship+', rasa suka '+active().affection+'/100, kenyamanan '+active().comfort+'/100, kepercayaan '+active().trust+'/100. Tampilkan konsekuensi realistis.')});
+document.getElementById('sendCustomAction').addEventListener('click',sendCustomAction);document.getElementById('customAction').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();sendCustomAction()}});document.getElementById('saveBtn').addEventListener('click',()=>saveGame(true));document.getElementById('resetBtn').addEventListener('click',()=>{if(confirm('Mulai game baru? Progres lokal yang sekarang akan diganti.'))newGame()});
+if(loadGame()){render()}else{flash('Selamat datang! Masukkan API key Gemini melalui tombol API Key, lalu klik Game Baru.');toggleSettings(true)}
+
+</script>
+</body>
+</html>
