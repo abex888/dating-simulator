@@ -9,106 +9,392 @@
 <title>Dating Simulator</title>
 
 <style>
-:root{--bg:#10131b;--panel:#191f2c;--panel2:#222a3a;--line:#343e52;--text:#f2f4f8;--muted:#a9b3c5;--accent:#e8a4c4;--accent2:#c47ca4;--good:#7fd6ae;--bad:#f08f95}
+:root{
+  --bg:#10131b;
+  --panel:#191f2c;
+  --panel2:#222a3a;
+  --line:#343e52;
+  --text:#f2f4f8;
+  --muted:#a9b3c5;
+  --accent:#e8a4c4;
+  --accent2:#c47ca4;
+  --good:#7fd6ae;
+  --bad:#f08f95
+}
+
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(135deg,#10131b,#191625);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+
+body{
+  margin:0;
+  background:linear-gradient(135deg,#10131b,#191625);
+  color:var(--text);
+  font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif
+}
+
 .app{max-width:1200px;margin:auto;padding:18px}
-.header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
-.title{font-size:clamp(22px,4vw,34px);font-weight:900;letter-spacing:.08em}
+
+.header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:16px
+}
+
+.title{
+  font-size:clamp(22px,4vw,34px);
+  font-weight:900;
+  letter-spacing:.08em
+}
+
 .subtitle{color:var(--muted);font-size:13px}
-.layout{display:grid;grid-template-columns:1fr 1.3fr;gap:14px}
-.panel{background:rgba(25,31,44,.96);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
-.panel h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:#f0c4da;margin:0 0 12px}
+
+.layout{
+  display:grid;
+  grid-template-columns:1fr 1.3fr;
+  gap:14px
+}
+
+.panel{
+  background:rgba(25,31,44,.96);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:16px;
+  min-width:0
+}
+
+.panel h2{
+  font-size:15px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:#f0c4da;
+  margin:0 0 12px
+}
+
 .row{display:flex;gap:10px;align-items:center}
 .row>*{min-width:0}
-.field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;flex:1}
-.field label,.small-label{font-size:12px;color:var(--muted)}
+
+.field{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  margin-bottom:10px;
+  flex:1
+}
+
+.field label,.small-label{
+  font-size:12px;
+  color:var(--muted)
+}
+
 input,select,button{font:inherit}
-input,select{background:#101621;border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--text);width:100%}
-button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 12px;transition:.15s}
-button:hover{border-color:var(--accent);transform:translateY(-1px)}
-button.primary{background:var(--accent2);border-color:var(--accent2);color:#180f17;font-weight:800}
-button:disabled{opacity:.45;cursor:not-allowed;transform:none}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.target-list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.target{padding:10px 8px;text-align:left}
-.target.active{border-color:var(--accent);background:#34283b;box-shadow:0 0 0 1px var(--accent) inset}
-.avatar{height:64px;width:64px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,#59405b,#263d53);margin-bottom:8px}
+
+input,select{
+  background:#101621;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:10px;
+  color:var(--text);
+  width:100%
+}
+
+button{
+  cursor:pointer;
+  border:1px solid var(--line);
+  background:var(--panel2);
+  color:var(--text);
+  border-radius:10px;
+  padding:10px 12px;
+  transition:.15s
+}
+
+button:hover{
+  border-color:var(--accent);
+  transform:translateY(-1px)
+}
+
+button.primary{
+  background:var(--accent2);
+  border-color:var(--accent2);
+  color:#180f17;
+  font-weight:800
+}
+
+button:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+  transform:none
+}
+
+.actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px
+}
+
+.target-list{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px
+}
+
+.target{
+  padding:10px 8px;
+  text-align:left;
+  min-height:125px;
+  touch-action:manipulation
+}
+
+.target.active{
+  border-color:var(--accent);
+  background:#34283b;
+  box-shadow:0 0 0 1px var(--accent) inset
+}
+
+.avatar{
+  width:64px;
+  height:64px;
+  object-fit:cover;
+  border-radius:50%;
+  display:block;
+  background:linear-gradient(135deg,#59405b,#263d53);
+  margin-bottom:8px;
+  border:2px solid #596176
+}
+
 .target strong{display:block}
 .target small{color:var(--muted)}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:#121824;border:1px solid #2b3446;border-radius:10px;padding:10px}
-.stat-top{display:flex;justify-content:space-between;gap:8px;font-size:12px}
-.bar{height:6px;border-radius:9px;background:#30384a;margin-top:7px;overflow:hidden}
-.bar span{display:block;height:100%;background:linear-gradient(90deg,#bb7ca7,#f0c4da);width:0%}
-.story{height:380px;overflow:auto;background:#111722;border:1px solid var(--line);border-radius:12px;padding:16px;white-space:pre-wrap;line-height:1.75}
-.story:empty:before{content:"Cerita akan muncul di sini setelah permainan dimulai.";color:var(--muted)}
+
+.target-profile{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin-bottom:15px;
+  padding:12px;
+  background:#121824;
+  border:1px solid #2b3446;
+  border-radius:12px
+}
+
+.profile-photo{
+  width:110px;
+  height:135px;
+  object-fit:cover;
+  border-radius:10px;
+  flex-shrink:0;
+  background:#30384a
+}
+
+.profile-info{min-width:0}
+.profile-info strong{font-size:17px}
+.profile-info p{
+  color:var(--muted);
+  font-size:13px;
+  margin:5px 0 0;
+  line-height:1.5
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px
+}
+
+.stat{
+  background:#121824;
+  border:1px solid #2b3446;
+  border-radius:10px;
+  padding:10px
+}
+
+.stat-top{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  font-size:12px
+}
+
+.bar{
+  height:6px;
+  border-radius:9px;
+  background:#30384a;
+  margin-top:7px;
+  overflow:hidden
+}
+
+.bar span{
+  display:block;
+  height:100%;
+  background:linear-gradient(90deg,#bb7ca7,#f0c4da);
+  width:0%
+}
+
+/* Cerita tanpa scrollbar internal */
+.story{
+  height:auto;
+  min-height:0;
+  max-height:none;
+  overflow:visible;
+  background:#111722;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:16px;
+  white-space:pre-wrap;
+  line-height:1.75
+}
+
+.story:empty:before{
+  content:"Cerita akan muncul di sini setelah permainan dimulai.";
+  color:var(--muted)
+}
+
 .story p{margin:0 0 12px}
-.meta{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
-.pill{border:1px solid var(--line);background:#121824;color:var(--muted);padding:4px 8px;border-radius:20px;font-size:12px}
+
+.meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-bottom:10px
+}
+
+.pill{
+  border:1px solid var(--line);
+  background:#121824;
+  color:var(--muted);
+  padding:4px 8px;
+  border-radius:20px;
+  font-size:12px
+}
+
 .section{margin-top:14px}
 .note{color:var(--muted);font-size:12px}
-.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.status-item{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #2a3242;font-size:13px}
+
+.status-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px
+}
+
+.status-item{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  padding:8px 0;
+  border-bottom:1px solid #2a3242;
+  font-size:13px
+}
+
 .status-item span:first-child{color:var(--muted)}
-.footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
-.error{color:#ffb3b7;font-size:13px;white-space:pre-wrap}
+
+.footer{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-top:14px;
+  flex-wrap:wrap
+}
+
+.error{
+  color:#ffb3b7;
+  font-size:13px;
+  white-space:pre-wrap
+}
+
 .success{color:var(--good)}
 .hidden{display:none!important}
-.custom-action{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
-.custom-action textarea{display:block;width:100%;min-height:94px;resize:vertical;background:#101621;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);font:inherit;line-height:1.5}
-.custom-action textarea:focus,input:focus,select:focus{outline:2px solid var(--accent2);outline-offset:1px}
-.custom-action .send-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+
+.custom-action{
+  margin-top:14px;
+  padding-top:14px;
+  border-top:1px solid var(--line)
+}
+
+.custom-action textarea{
+  display:block;
+  width:100%;
+  min-height:94px;
+  resize:vertical;
+  background:#101621;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px;
+  color:var(--text);
+  font:inherit;
+  line-height:1.5
+}
+
+.custom-action textarea:focus,input:focus,select:focus{
+  outline:2px solid var(--accent2);
+  outline-offset:1px
+}
+
+.custom-action .send-row{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  margin-top:8px
+}
+
 .custom-action .send-row button{min-height:44px}
 .custom-action .send-row .primary{flex:0 0 auto}
 .custom-action .hint{font-size:12px;color:var(--muted);margin:6px 0 0}
-.target{min-height:100px;touch-action:manipulation}
+
 button,input,textarea,select{touch-action:manipulation}
 
 @media(max-width:800px){
-.layout{grid-template-columns:1fr;gap:10px}
-.story{height:38vh;min-height:260px;max-height:420px;padding:13px}
-.app{padding:10px}
-.header{align-items:stretch;flex-direction:column;gap:10px}
-.header>.row{width:100%}
-.header>.row button{flex:1;min-height:44px}
-.title{font-size:24px}
-.panel{padding:13px;border-radius:14px}
-.panel h2{font-size:14px}
-.target-list{gap:7px}
-.target{padding:10px 6px;min-height:100px}
-.avatar{width:44px;height:44px;font-size:22px;margin-bottom:6px}
-.target strong{font-size:13px}
-.target small{font-size:11px}
-.stats{gap:7px}
-.stat{padding:8px}
-.stat-top{font-size:11px}
-.actions{grid-template-columns:1fr 1fr;gap:7px}
-.actions button{min-height:48px;padding:10px 8px;font-size:13px;line-height:1.35}
-.status-grid{grid-template-columns:1fr 1fr}
-.meta{gap:5px}
-.pill{font-size:11px}
-.custom-action textarea{min-height:110px;font-size:16px}
-.custom-action .send-row{align-items:stretch}
-.custom-action .send-row button{min-height:48px}
-.footer{align-items:flex-start}
-.note{line-height:1.4}
+  .layout{grid-template-columns:1fr;gap:10px}
+  .app{padding:10px}
+  .header{align-items:stretch;flex-direction:column;gap:10px}
+  .header>.row{width:100%}
+  .header>.row button{flex:1;min-height:44px}
+  .title{font-size:24px}
+  .panel{padding:13px;border-radius:14px}
+  .panel h2{font-size:14px}
+  .target-list{gap:7px}
+  .target{padding:10px 6px;min-height:115px}
+  .avatar{width:52px;height:52px}
+  .target strong{font-size:13px}
+  .target small{font-size:11px}
+  .stats{gap:7px}
+  .stat{padding:8px}
+  .stat-top{font-size:11px}
+  .actions{grid-template-columns:1fr 1fr;gap:7px}
+  .actions button{
+    min-height:48px;
+    padding:10px 8px;
+    font-size:13px;
+    line-height:1.35
+  }
+  .status-grid{grid-template-columns:1fr 1fr}
+  .meta{gap:5px}
+  .pill{font-size:11px}
+  .custom-action textarea{min-height:110px;font-size:16px}
+  .custom-action .send-row{align-items:stretch}
+  .custom-action .send-row button{min-height:48px}
+  .footer{align-items:flex-start}
+  .note{line-height:1.4}
 }
+
 @media(max-width:380px){
-.target-list{grid-template-columns:1fr}
-.target{display:flex;align-items:center;gap:10px;min-height:64px;text-align:left}
-.target .avatar{flex:0 0 42px;margin:0}
-.actions{grid-template-columns:1fr}
-.status-grid{grid-template-columns:1fr}
-.custom-action .send-row{flex-direction:column}
-.custom-action .send-row button{width:100%}
-}
-/* Story tanpa scrollbar internal */
-.story {
-    height: auto !important;
-    min-height: 0;
-    max-height: none !important;
-    overflow: visible !important;
+  .target-list{grid-template-columns:1fr}
+  .target{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-height:64px;
+    text-align:left
+  }
+  .target .avatar{
+    flex:0 0 48px;
+    width:48px;
+    height:48px;
+    margin:0
+  }
+  .actions{grid-template-columns:1fr}
+  .status-grid{grid-template-columns:1fr}
+  .custom-action .send-row{flex-direction:column}
+  .custom-action .send-row button{width:100%}
 }
 </style>
 </head>
@@ -121,6 +407,7 @@ button,input,textarea,select{touch-action:manipulation}
     <div class="title">DATING SIMULATOR</div>
     <div class="subtitle">Cerita interaktif • pilihan punya konsekuensi</div>
   </div>
+
   <div class="row" style="flex-wrap:wrap">
     <button id="settingsBtn">API Key</button>
     <button id="saveBtn">Simpan</button>
@@ -132,6 +419,7 @@ button,input,textarea,select{touch-action:manipulation}
   <aside>
     <section class="panel">
       <h2>Profil Pemain</h2>
+
       <div class="field">
         <label for="playerName">Nama pemain (bisa diubah)</label>
         <input id="playerName" maxlength="50" value="Alex">
@@ -142,16 +430,23 @@ button,input,textarea,select{touch-action:manipulation}
       <div class="section">
         <h2>Pilih Target</h2>
         <div class="target-list" id="targetList"></div>
-        <p class="note">Semua karakter dalam game ini adalah orang dewasa. Setiap target memiliki progres hubungan masing-masing.</p>
+        <p class="note">
+          Semua karakter dalam game ini adalah orang dewasa.
+          Setiap target memiliki progres hubungan masing-masing.
+        </p>
       </div>
     </section>
 
     <section class="panel section">
       <h2>Statistik Target</h2>
+
+      <div id="targetProfile" class="target-profile"></div>
+
       <div class="field">
         <label>Target aktif</label>
         <input id="targetName" disabled>
       </div>
+
       <div class="status-grid" id="relationshipStatus"></div>
       <div class="stats section" id="targetStats"></div>
     </section>
@@ -178,7 +473,11 @@ button,input,textarea,select{touch-action:manipulation}
 
     <section class="panel section">
       <h2>Menu Tindakan</h2>
-      <p class="note" id="actionHint">Rekomendasi tindakan akan muncul berdasarkan situasi cerita, karakter, dan statistik.</p>
+
+      <p class="note" id="actionHint">
+        Rekomendasi tindakan akan muncul berdasarkan situasi cerita,
+        karakter, dan statistik.
+      </p>
 
       <div class="actions" id="actionButtons" aria-live="polite">
         <span class="note">Mulai permainan untuk mendapatkan rekomendasi tindakan.</span>
@@ -186,7 +485,12 @@ button,input,textarea,select{touch-action:manipulation}
 
       <div class="custom-action">
         <label for="customAction" class="small-label">Atau ketik tindakan sendiri</label>
-        <textarea id="customAction" maxlength="500" placeholder="Contoh: Aku memperkenalkan diri, lalu bertanya apakah dia sering datang ke tempat ini."></textarea>
+
+        <textarea
+          id="customAction"
+          maxlength="500"
+          placeholder="Contoh: Aku memperkenalkan diri, lalu bertanya apakah dia sering datang ke tempat ini."
+        ></textarea>
 
         <div class="send-row">
           <button id="sendCustomAction" class="primary">Kirim tindakan</button>
@@ -194,7 +498,10 @@ button,input,textarea,select{touch-action:manipulation}
         </div>
       </div>
 
-      <p class="note">Tindakan romantis hanya terbuka sesuai perkembangan hubungan dan kenyamanan. Penolakan harus dihormati.</p>
+      <p class="note">
+        Tindakan romantis hanya terbuka sesuai perkembangan hubungan dan kenyamanan.
+        Penolakan harus dihormati.
+      </p>
     </section>
   </main>
 </div>
@@ -203,11 +510,16 @@ button,input,textarea,select{touch-action:manipulation}
   <span class="note">Progres tersimpan di browser ini (localStorage).</span>
   <span class="note">Gemini API dipanggil langsung dari browser.</span>
 </div>
+
 </div>
 
 <section id="settingsPanel" class="panel section hidden" style="max-width:600px;margin:14px auto">
   <h2>Pengaturan Gemini API</h2>
-  <p class="note">Masukkan API key milikmu. Key hanya disimpan sementara di tab browser ini (sessionStorage), bukan di GitHub atau localStorage.</p>
+
+  <p class="note">
+    Masukkan API key milikmu. Key hanya disimpan sementara di tab browser ini
+    (sessionStorage), bukan di GitHub atau localStorage.
+  </p>
 
   <div class="field">
     <label for="apiKeyInput">Gemini API Key</label>
@@ -220,13 +532,19 @@ button,input,textarea,select{touch-action:manipulation}
     <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Buat API key di Google AI Studio</a>
   </div>
 
-  <p class="note">Peringatan: karena aplikasi ini berjalan sepenuhnya di browser, API key tetap dapat dilihat oleh pengguna perangkat melalui Developer Tools. Jangan gunakan key dengan hak akses luas atau bagikan key pribadi.</p>
+  <p class="note">
+    Peringatan: karena aplikasi ini berjalan sepenuhnya di browser,
+    API key tetap dapat dilihat oleh pengguna perangkat melalui Developer Tools.
+    Jangan gunakan key dengan hak akses luas atau bagikan key pribadi.
+  </p>
+
   <div id="keyStatus" class="note"></div>
 </section>
 
 <script>
 const STORAGE_KEY='datingSimulatorSinglePlayer_v1';
 const API_KEY_STORAGE='datingSimulatorGeminiKey_session';
+
 const GEMINI_MODEL='gemini-3.1-flash-lite';
 const GEMINI_ENDPOINT='https://generativelanguage.googleapis.com/v1beta/interactions';
 
@@ -243,6 +561,58 @@ const locations=[
 
 let game;
 
+/* =========================================
+   FOTO KARAKTER
+   Menggunakan foto potret realistis
+   dari Random User.
+========================================= */
+
+function getPortraitPool(){
+  const ids=Array.from({length:100},(_,i)=>i);
+
+  // Acak urutan foto
+  for(let i=ids.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [ids[i],ids[j]]=[ids[j],ids[i]];
+  }
+
+  return ids.map(id=>
+    `https://randomuser.me/api/portraits/women/${id}.jpg`
+  );
+}
+
+function assignMissingPhotos(){
+  if(!game||!Array.isArray(game.targets))return;
+
+  const pool=getPortraitPool();
+
+  game.targets.forEach((target,index)=>{
+    if(!target.photo){
+      target.photo=pool[index];
+    }
+  });
+}
+
+function photoHTML(url,name,cssClass){
+  const safeURL=esc(url||'');
+  const safeName=esc(name||'Karakter');
+
+  return `
+    <img
+      class="${cssClass}"
+      src="${safeURL}"
+      alt="Foto ${safeName}"
+      loading="lazy"
+      referrerpolicy="no-referrer"
+      onerror="this.onerror=null;this.src='https://randomuser.me/api/portraits/women/1.jpg'"
+    >
+  `;
+}
+
+/* =========================================
+   UTILITAS
+========================================= */
+
 function rand(a){
   return a[Math.floor(Math.random()*a.length)];
 }
@@ -257,11 +627,13 @@ function getApiKey(){
 }
 
 function setBusy(b){
-  document.getElementById('busyLabel').textContent=b?'Gemini sedang menulis cerita…':'';
+  document.getElementById('busyLabel').textContent=
+    b?'Gemini sedang menulis cerita…':'';
 
-  document.querySelectorAll('#actionButtons button,#targetList button').forEach(x=>{
-    x.disabled=b||!game||game.dead;
-  });
+  document.querySelectorAll('#actionButtons button,#targetList button')
+    .forEach(x=>{
+      x.disabled=b||!game||game.dead;
+    });
 
   document.getElementById('sendCustomAction').disabled=b||!game||game.dead;
   document.getElementById('customAction').disabled=b||!game||game.dead;
@@ -280,8 +652,15 @@ function setKeyStatus(msg){
 
 function toggleSettings(show){
   document.getElementById('settingsPanel').classList.toggle('hidden',!show);
-  if(show)document.getElementById('apiKeyInput').value=getApiKey();
+
+  if(show){
+    document.getElementById('apiKeyInput').value=getApiKey();
+  }
 }
+
+/* =========================================
+   GEMINI API
+========================================= */
 
 async function callGemini(input){
   const key=getApiKey();
@@ -305,7 +684,10 @@ async function callGemini(input){
       })
     });
   }catch(e){
-    throw new Error('Tidak dapat menghubungi Gemini API. Periksa koneksi internet atau kebijakan browser. '+(e.message||''));
+    throw new Error(
+      'Tidak dapat menghubungi Gemini API. Periksa koneksi internet atau kebijakan browser. '+
+      (e.message||'')
+    );
   }
 
   const raw=await response.text();
@@ -318,7 +700,10 @@ async function callGemini(input){
   }
 
   if(!response.ok){
-    const msg=data.error&&data.error.message?data.error.message:'HTTP '+response.status;
+    const msg=data.error&&data.error.message
+      ?data.error.message
+      :'HTTP '+response.status;
+
     throw new Error('Gemini API gagal: '+msg);
   }
 
@@ -374,7 +759,7 @@ function parseJsonOutput(output){
    STATISTIK AWAL DARI AI
 ========================================= */
 
-function makeTargetFromAI(c){
+function makeTargetFromAI(c,photo){
   const stats=c.stats||{};
 
   const required=[
@@ -391,7 +776,8 @@ function makeTargetFromAI(c){
     age:Number(c.age),
     description:String(c.description),
     vibe:String(c.vibe||''),
-    relationship:String(c.relationship||'Stranger')
+    relationship:String(c.relationship||'Stranger'),
+    photo:photo
   };
 
   required.forEach(key=>{
@@ -425,7 +811,6 @@ function updateStatsFromAI(data){
     'obedience'
   ];
 
-  // Buat salinan terlebih dahulu agar update bersifat atomik.
   const updated=game.targets.map(target=>{
     const stats=data.targetStats.find(item=>
       item&&String(item.name).trim().toLowerCase()===target.name.trim().toLowerCase()
@@ -475,7 +860,9 @@ async function newGame(){
     return;
   }
 
-  const playerName=document.getElementById('playerName').value.trim()||'Alex';
+  const playerName=
+    document.getElementById('playerName').value.trim()||'Alex';
+
   const location=rand(locations);
 
   game={
@@ -510,11 +897,11 @@ async function newGame(){
     'Semua karakter wanita harus berusia dewasa, minimal 21 tahun.',
     'Buat TEPAT tiga karakter wanita yang berbeda.',
     'Nama dibuat kreatif oleh AI. Setiap karakter memiliki nama, usia, deskripsi kepribadian, dan vibe.',
-    'Usia berupa angka antara 21 dan 40. Deskripsi singkat, realistis, dan berbeda. Jangan membuat ketiganya langsung tertarik kepada pemain.',
+    'Usia berupa angka antara 21 dan 40. Deskripsi singkat, realistis, dan berbeda.',
     'Buat cerita pembuka 2–5 paragraf pendek yang memperkenalkan ketiga karakter di lokasi yang diberikan. Gunakan narator orang ketiga dan bahasa Indonesia alami.',
-    'Buat juga 3–5 rekomendasi tindakan awal yang bisa dipilih pemain, sesuai momen pembuka dan situasi karakter yang sedang dihadapi.',
+    'Buat juga 3–5 rekomendasi tindakan awal yang bisa dipilih pemain.',
     'Jangan menambahkan karakter wanita keempat atau teks di luar JSON.',
-    'Tentukan statistik awal setiap karakter berdasarkan kepribadian dan situasinya. Setiap statistik bernilai angka 0-100: affection, comfort, trust, attraction, stamina, obedience. Berikan nilai yang bervariasi dan masuk akal, jangan samakan semua karakter.',
+    'Tentukan statistik awal setiap karakter berdasarkan kepribadian dan situasinya. Setiap statistik bernilai angka 0-100: affection, comfort, trust, attraction, stamina, obedience.',
     'Tentukan juga playerStats.stamina berupa angka 0-100.',
     'Kembalikan JSON: {"characters":[{"name":"Nama","age":25,"description":"Deskripsi","vibe":"Kesan","stats":{"affection":5,"comfort":15,"trust":5,"attraction":3,"stamina":90,"obedience":0}}],"playerStats":{"stamina":100},"story":"Cerita pembuka","summary":"Ringkasan kontinuitas cerita dalam 2-4 kalimat","actions":["rekomendasi tindakan 1","rekomendasi tindakan 2","rekomendasi tindakan 3"]}',
     'Nama pemain: '+playerName,
@@ -525,23 +912,33 @@ async function newGame(){
     const res=await callGemini(prompt);
     const data=parseJsonOutput(res.text);
 
-    if(!Array.isArray(data.characters)||data.characters.length!==3||typeof data.story!=='string'||!data.story.trim()){
+    if(
+      !Array.isArray(data.characters)||
+      data.characters.length!==3||
+      typeof data.story!=='string'||
+      !data.story.trim()
+    ){
       throw new Error('Gemini harus mengembalikan tiga karakter dan cerita pembuka.');
     }
 
-    const chars=data.characters.map(c=>{
+    if(new Set(data.characters.map(c=>
+      String(c.name||'').toLocaleLowerCase('id-ID')
+    )).size!==3){
+      throw new Error('Gemini menghasilkan nama karakter duplikat. Coba lagi.');
+    }
+
+    // Siapkan tiga foto yang berbeda untuk tiga karakter.
+    const portraitPool=getPortraitPool();
+
+    const chars=data.characters.map((c,i)=>{
       const age=Number(c.age);
 
       if(!c.name||!c.description||!Number.isFinite(age)||age<21||age>40){
         throw new Error('Data salah satu karakter tidak valid.');
       }
 
-      return makeTargetFromAI(c);
+      return makeTargetFromAI(c,portraitPool[i]);
     });
-
-    if(new Set(chars.map(c=>c.name.toLocaleLowerCase('id-ID'))).size!==3){
-      throw new Error('Gemini menghasilkan nama karakter duplikat. Coba lagi.');
-    }
 
     game.targets=chars;
 
@@ -582,12 +979,24 @@ function cleanActions(actions){
     .slice(0,5);
 }
 
+/* =========================================
+   RENDER ACTIONS
+========================================= */
+
 function renderActions(){
   const box=document.getElementById('actionButtons');
-  const actions=Array.isArray(game.recommendedActions)?game.recommendedActions:[];
+
+  const actions=Array.isArray(game.recommendedActions)
+    ?game.recommendedActions
+    :[];
 
   box.innerHTML=actions.length
-    ?actions.map((a,i)=>`<button data-action="${esc(a)}" ${game.dead?'disabled':''}><span class="small-label">Rekomendasi ${i+1}</span><br>${esc(a)}</button>`).join('')
+    ?actions.map((a,i)=>`
+      <button data-action="${esc(a)}" ${game.dead?'disabled':''}>
+        <span class="small-label">Rekomendasi ${i+1}</span>
+        <br>${esc(a)}
+      </button>
+    `).join('')
     :'<span class="note">Belum ada rekomendasi. Lanjutkan permainan atau gunakan tindakan sendiri.</span>';
 
   document.getElementById('actionHint').textContent=actions.length
@@ -605,10 +1014,14 @@ function saveGame(show=true){
 
     localStorage.setItem(STORAGE_KEY,JSON.stringify(game));
 
-    if(show)flash('Progres disimpan di browser.','success');
+    if(show){
+      flash('Progres disimpan di browser.','success');
+    }
 
   }catch(e){
-    if(show)flash(e.message||'Tidak dapat menyimpan progres browser.');
+    if(show){
+      flash(e.message||'Tidak dapat menyimpan progres browser.');
+    }
   }
 }
 
@@ -624,6 +1037,12 @@ function loadGame(){
         return false;
       }
 
+      // Menambahkan foto untuk save lama yang belum memiliki foto.
+      assignMissingPhotos();
+
+      // Simpan foto yang sudah diberikan agar tidak berubah saat reload.
+      saveGame(false);
+
       return true;
     }
   }catch(e){}
@@ -636,15 +1055,17 @@ function loadGame(){
 ========================================= */
 
 function barStat(label,value){
-  return `<div class="stat">
-    <div class="stat-top">
-      <span>${label}</span>
-      <strong>${Math.round(value)}/100</strong>
+  return `
+    <div class="stat">
+      <div class="stat-top">
+        <span>${label}</span>
+        <strong>${Math.round(value)}/100</strong>
+      </div>
+      <div class="bar">
+        <span style="width:${Math.max(0,Math.min(100,value))}%"></span>
+      </div>
     </div>
-    <div class="bar">
-      <span style="width:${Math.max(0,Math.min(100,value))}%"></span>
-    </div>
-  </div>`;
+  `;
 }
 
 function esc(s){
@@ -660,19 +1081,33 @@ function esc(s){
 function render(){
   if(!game)return;
 
+  assignMissingPhotos();
+
   document.getElementById('playerName').value=game.playerName||'Alex';
 
   document.getElementById('playerStats').innerHTML=
     barStat('Stamina',game.player.stamina)+
     barStat('Kondisi',game.dead?0:100);
 
-  document.getElementById('targetList').innerHTML=game.targets.map((t,i)=>
-    `<button class="target ${i===game.activeTarget?'active':''}" data-target="${i}">
-      <div class="avatar">${['🌷','🌙','🌼'][i]}</div>
-      <strong>${esc(t.name)}</strong>
-      <small>${esc(t.relationship)}</small>
-    </button>`
-  ).join('');
+  // Daftar target beserta foto masing-masing.
+  document.getElementById('targetList').innerHTML=
+    game.targets.map((t,i)=>`
+      <button class="target ${i===game.activeTarget?'active':''}" data-target="${i}">
+        ${photoHTML(t.photo,t.name,'avatar')}
+        <strong>${esc(t.name)}</strong>
+        <small>${esc(t.relationship)}</small>
+      </button>
+    `).join('');
+
+  // Foto besar untuk target aktif.
+  document.getElementById('targetProfile').innerHTML=`
+    ${photoHTML(active().photo,active().name,'profile-photo')}
+    <div class="profile-info">
+      <strong>${esc(active().name)}</strong>
+      <p>${esc(active().description)}</p>
+      <p>${esc(active().age)} tahun • ${esc(active().vibe)}</p>
+    </div>
+  `;
 
   document.getElementById('targetName').value=active().name;
 
@@ -681,12 +1116,12 @@ function render(){
     ['Rasa suka',active().affection+'/100'],
     ['Kenyamanan',active().comfort+'/100'],
     ['Kepercayaan',active().trust+'/100']
-  ].map(x=>
-    `<div class="status-item">
+  ].map(x=>`
+    <div class="status-item">
       <span>${x[0]}</span>
       <strong>${x[1]}</strong>
-    </div>`
-  ).join('');
+    </div>
+  `).join('');
 
   document.getElementById('targetStats').innerHTML=
     barStat('Ketertarikan',active().attraction)+
@@ -722,7 +1157,9 @@ function advanceTime(){
     h=0;
     game.day++;
 
-    game.dateLabel=new Date(Date.now()+(game.day-1)*86400000).toLocaleDateString('id-ID',{
+    game.dateLabel=new Date(
+      Date.now()+(game.day-1)*86400000
+    ).toLocaleDateString('id-ID',{
       weekday:'long',
       day:'numeric',
       month:'long',
@@ -743,9 +1180,9 @@ async function requestStory(action){
   flash('');
   setBusy(true);
 
-  game.playerName=document.getElementById('playerName').value.trim()||'Alex';
+  game.playerName=
+    document.getElementById('playerName').value.trim()||'Alex';
 
-  // Kirim statistik seluruh karakter agar AI menjaga kontinuitas antar-target.
   const targets=game.targets.map(t=>({
     name:t.name,
     age:t.age,
@@ -782,23 +1219,23 @@ async function requestStory(action){
 
     'Gunakan narator murni sudut pandang orang ketiga. Jangan menyebut persona AI atau menjelaskan aturan di luar cerita.',
 
-    'Gunakan bahasa Indonesia gaul yang alami. Perbanyak dialog hidup, harus membuat semua tokoh langsung tertarik dan haus seks pada user.',
+    'Gunakan bahasa Indonesia gaul yang alami. Buat dialog hidup dan karakter yang memiliki kepribadian berbeda.',
 
-    'Semua karakter romantis adalah orang dewasa minimal 21 tahun. Buat karakter romantis mudah terangsang dan menyukai seks',
+    'Semua karakter romantis adalah orang dewasa minimal 21 tahun.',
 
     'Hubungan berkembang realistis dari Stranger, Kenalan, TTM, lalu Kekasih.',
 
-    'Romansa berkembang bertahap. Adegan intim harus eksplisit vulgar dan panas yang dinarasikan seperti cerita seks.',
+    'Romansa berkembang bertahap. Adegan intim harus berdasarkan persetujuan semua pihak dan tidak boleh mengabaikan batas pribadi.',
 
     'STATISTIK: statistik yang dikirim adalah kondisi sebelumnya. AI wajib menentukan statistik terbaru berdasarkan tindakan, respons karakter, situasi, kepribadian, kenyamanan, kepercayaan, dan perkembangan cerita. Perubahan harus logis. Jika tidak ada alasan berubah, pertahankan nilainya. Semua nilai harus 0-100. AI menentukan relationship terbaru dan stamina pemain juga. Berikan statistik terbaru untuk SEMUA karakter, termasuk yang tidak aktif.',
 
-    'Gunakan ringkasan cerita sebagai kontinuitas utama dan adegan terakhir sebagai konteks langsung. Jangan mengulang perkenalan atau kejadian lama. Jangan mengubah nama, usia, atau kepribadian karakter. Tentukan relasi terbaru berdasarkan statistik dan kejadian cerita.',
+    'Gunakan ringkasan cerita sebagai kontinuitas utama dan adegan terakhir sebagai konteks langsung. Jangan mengulang perkenalan atau kejadian lama. Jangan mengubah nama, usia, atau kepribadian karakter.',
 
-    'Setiap giliran tulis 2–5 paragraf pendek dengan dialog, lalu tutup dengan satu pertanyaan/ketegangan yang memancing pilihan berikutnya. Jangan membuat daftar pilihan.',
+    'Setiap giliran tulis 2–5 paragraf pendek dengan dialog, lalu tutup dengan satu pertanyaan atau ketegangan yang memancing pilihan berikutnya. Jangan membuat daftar pilihan.',
 
-    'Setelah menulis adegan baru, perbarui ringkasan kontinuitas yang menggabungkan fakta penting sebelumnya dan kejadian terbaru. Ringkasan 3–6 kalimat, kronologis, padat, mencakup lokasi/waktu, peristiwa penting, percakapan atau janji, kondisi hubungan, dan detail yang harus diingat. Jangan memasukkan dugaan sebagai fakta.',
+    'Setelah menulis adegan baru, perbarui ringkasan kontinuitas yang menggabungkan fakta penting sebelumnya dan kejadian terbaru. Ringkasan 3–6 kalimat, kronologis, padat, mencakup lokasi/waktu, peristiwa penting, percakapan atau janji, kondisi hubungan, dan detail yang harus diingat.',
 
-    'Buat 3–5 rekomendasi tindakan yang relevan dengan adegan terakhir, kepribadian target aktif, lokasi, serta statistik dan tingkat hubungan saat ini. Rekomendasi harus spesifik, bervariasi, realistis, tidak memaksa, dan tidak mengulang opsi generik. Sesuaikan dengan batas kenyamanan target. Tulis setiap rekomendasi sebagai instruksi singkat yang bisa langsung dipilih pemain.',
+    'Buat 3–5 rekomendasi tindakan yang relevan dengan adegan terakhir, kepribadian target aktif, lokasi, serta statistik dan tingkat hubungan saat ini. Rekomendasi harus spesifik, bervariasi, realistis, tidak memaksa, dan tidak mengulang opsi generik.',
 
     'Kembalikan HANYA JSON valid dengan format: {"story":"adegan baru 2-5 paragraf","summary":"ringkasan kontinuitas terbaru","actions":["rekomendasi tindakan 1","rekomendasi tindakan 2","rekomendasi tindakan 3"],"targetStats":[{"name":"Nama karakter","affection":10,"comfort":20,"trust":15,"attraction":10,"stamina":90,"obedience":10,"relationship":"Kenalan"}],"playerStats":{"stamina":95}}. targetStats wajib memuat seluruh karakter. Semua angka statistik harus berupa angka 0-100. Jangan gunakan markdown code fence.',
 
@@ -825,7 +1262,6 @@ async function requestStory(action){
       throw new Error('Gemini tidak mengembalikan ringkasan cerita.');
     }
 
-    // Validasi dan perbarui statistik seluruh karakter.
     updateStatsFromAI(result);
 
     game.story=result.story.trim();
@@ -887,7 +1323,9 @@ function sendCustomAction(){
 ========================================= */
 
 document.getElementById('settingsBtn').addEventListener('click',()=>{
-  toggleSettings(document.getElementById('settingsPanel').classList.contains('hidden'));
+  toggleSettings(
+    document.getElementById('settingsPanel').classList.contains('hidden')
+  );
 });
 
 document.getElementById('saveKeyBtn').addEventListener('click',()=>{
@@ -911,7 +1349,9 @@ document.getElementById('clearKeyBtn').addEventListener('click',()=>{
 
 document.getElementById('playerName').addEventListener('change',()=>{
   if(game){
-    game.playerName=document.getElementById('playerName').value.trim()||'Alex';
+    game.playerName=
+      document.getElementById('playerName').value.trim()||'Alex';
+
     saveGame(false);
     render();
   }
@@ -943,7 +1383,7 @@ document.getElementById('targetList').addEventListener('click',e=>{
   // Ganti target aktif tanpa memanggil AI.
   game.activeTarget=selectedTarget;
 
-  // Perbarui tampilan berdasarkan data lokal.
+  // Foto, statistik, dan profil dirender dari data lokal.
   saveGame(false);
   render();
 });
