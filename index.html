@@ -109,7 +109,6 @@ button,input,textarea,select{touch-action:manipulation}
 .custom-action .send-row{flex-direction:column}
 .custom-action .send-row button{width:100%}
 }
-
 /* Story tanpa scrollbar internal */
 .story {
     height: auto !important;
@@ -159,7 +158,6 @@ button,input,textarea,select{touch-action:manipulation}
         <label>Target aktif</label>
         <input id="targetName" disabled>
       </div>
-
       <div class="portrait-wrap">
         <img id="targetPortrait" alt="Foto karakter" src="">
         <div class="portrait-caption">
@@ -167,7 +165,6 @@ button,input,textarea,select{touch-action:manipulation}
           <span id="portraitStatus">Foto realistis karakter akan dibuat saat game baru dimulai.</span>
         </div>
       </div>
-
       <div class="status-grid" id="relationshipStatus"></div>
       <div class="stats section" id="targetStats"></div>
     </section>
@@ -245,7 +242,7 @@ const STORAGE_KEY='datingSimulatorSinglePlayer_v1';
 const API_KEY_STORAGE='datingSimulatorGeminiKey_session';
 const GEMINI_MODEL='gemini-3.1-flash-lite';
 const GEMINI_ENDPOINT='https://generativelanguage.googleapis.com/v1beta/interactions';
-const GEMINI_IMAGE_MODEL='gemini-3.1-flash-lite-image';
+const GEMINI_IMAGE_MODEL='gemini-3.1-flash-image';
 
 const locations=[
   'halte bus kota',
@@ -415,13 +412,10 @@ async function compressPortrait(dataUrl,maxSide=512,quality=0.72){
       try{
         const scale=Math.min(1,maxSide/Math.max(img.width,img.height));
         const canvas=document.createElement('canvas');
-
         canvas.width=Math.max(1,Math.round(img.width*scale));
         canvas.height=Math.max(1,Math.round(img.height*scale));
-
         const ctx=canvas.getContext('2d');
         ctx.drawImage(img,0,0,canvas.width,canvas.height);
-
         resolve(canvas.toDataURL('image/jpeg',quality));
       }catch(e){
         resolve(dataUrl);
@@ -431,6 +425,35 @@ async function compressPortrait(dataUrl,maxSide=512,quality=0.72){
     img.onerror=()=>resolve(dataUrl);
     img.src=dataUrl;
   });
+}
+
+/* =========================================
+   FOTO CADANGAN RANDOM USER
+   Dipakai otomatis jika Gemini Image gagal.
+========================================= */
+
+async function getRandomUserPortrait(){
+  const response=await fetch(
+    'https://randomuser.me/api/?gender=female&nat=us,gb,au&inc=picture&noinfo'
+  );
+
+  if(!response.ok){
+    throw new Error(
+      'Random User API tidak dapat diakses (HTTP '+response.status+').'
+    );
+  }
+
+  const data=await response.json();
+
+  const photo=data.results&&data.results[0]&&data.results[0].picture
+    ?data.results[0].picture.large
+    :'';
+
+  if(!photo){
+    throw new Error('Random User API tidak mengembalikan foto.');
+  }
+
+  return photo;
 }
 
 async function generateCharacterPortrait(target){
@@ -462,7 +485,10 @@ async function generateCharacterPortrait(target){
   }
 
   if(!response.ok){
-    const message=data.error&&data.error.message?data.error.message:'HTTP '+response.status;
+    const message=data.error&&data.error.message
+      ?data.error.message
+      :'HTTP '+response.status;
+
     throw new Error('Gemini Image gagal: '+message);
   }
 
@@ -479,7 +505,9 @@ async function generateCharacterPortrait(target){
   );
 
   if(!imagePart){
-    const explanation=parts.find(part=>part.type==='text'&&part.text);
+    const explanation=parts.find(part=>
+      part.type==='text'&&part.text
+    );
 
     throw new Error(
       'Gemini tidak mengembalikan gambar untuk '+target.name+'. '+
@@ -516,7 +544,8 @@ function makeTargetFromAI(c){
     appearance:String(c.appearance||c.description),
     vibe:String(c.vibe||''),
     relationship:String(c.relationship||'Stranger'),
-    photo:''
+    photo:'',
+    photoSource:''
   };
 
   required.forEach(key=>{
@@ -595,7 +624,7 @@ function updateStatsFromAI(data){
 async function newGame(){
   if(!getApiKey()){
     toggleSettings(true);
-    flash('API key Gemini belum diatur.');
+    flash('Masukkan Gemini API key terlebih dahulu.');
     return;
   }
 
@@ -682,34 +711,47 @@ async function newGame(){
     game.recommendedActions=cleanActions(data.actions);
     game.turn=1;
 
-    // Tampilkan cerita terlebih dahulu.
+    // Tampilkan cerita terlebih dahulu agar game bisa langsung dimainkan.
     saveGame(false);
     render();
 
-    // Buat foto masing-masing karakter satu per satu.
     const portraitErrors=[];
 
+    // Buat foto satu per satu. Gemini adalah prioritas utama.
     for(let i=0;i<game.targets.length;i++){
       const target=game.targets[i];
 
       setBusy(true,'Membuat foto '+target.name+' ('+(i+1)+'/3)…');
 
       try{
+        // PRIORITAS 1: Gemini Image
         target.photo=await generateCharacterPortrait(target);
-
-        saveGame(false);
-        render();
+        target.photoSource='gemini';
 
       }catch(photoError){
-        target.photo='';
+        // PRIORITAS 2: Random User jika Gemini gagal
+        try{
+          target.photo=await getRandomUserPortrait();
+          target.photoSource='randomuser';
 
-        portraitErrors.push(
-          target.name+': '+(photoError.message||String(photoError))
-        );
+        }catch(fallbackError){
+          // Kedua layanan gagal, game tetap berjalan.
+          target.photo='';
+          target.photoSource='';
 
-        saveGame(false);
-        render();
+          portraitErrors.push(
+            target.name+
+            ': Gemini gagal ('+
+            (photoError.message||String(photoError))+
+            ') dan Random User gagal ('+
+            (fallbackError.message||String(fallbackError))+').'
+          );
+        }
       }
+
+      // Simpan foto dan perbarui tampilan setelah setiap karakter.
+      saveGame(false);
+      render();
     }
 
     if(portraitErrors.length){
@@ -722,7 +764,6 @@ async function newGame(){
   }catch(err){
     game=null;
     flash(err.message||String(err));
-
   }finally{
     setBusy(false);
   }
@@ -783,9 +824,10 @@ function loadGame(){
         return false;
       }
 
-      // Kompatibilitas dengan save game versi lama.
+      // Migrasi data save versi lama.
       game.targets.forEach(target=>{
         if(typeof target.photo!=='string')target.photo='';
+        if(typeof target.photoSource!=='string')target.photoSource='';
         if(typeof target.appearance!=='string'){
           target.appearance=target.description||'';
         }
@@ -847,14 +889,15 @@ function render(){
   document.getElementById('targetName').value=active().name;
 
   const portrait=document.getElementById('targetPortrait');
-
   portrait.src=active().photo||'';
   portrait.classList.toggle('hidden',!active().photo);
 
   document.getElementById('portraitTitle').textContent='Foto '+active().name;
 
   document.getElementById('portraitStatus').textContent=active().photo
-    ?'Foto realistis dibuat AI dan tersimpan bersama progres game.'
+    ?(active().photoSource==='randomuser'
+      ?'Foto cadangan dari Random User karena Gemini Image gagal.'
+      :'Foto realistis dibuat AI dan tersimpan bersama progres game.')
     :'Foto belum tersedia. Buat game baru untuk mencoba membuat foto karakter.';
 
   document.getElementById('relationshipStatus').innerHTML=[
@@ -926,7 +969,6 @@ async function requestStory(action){
 
   game.playerName=document.getElementById('playerName').value.trim()||'Alex';
 
-  // Kirim statistik seluruh karakter agar AI menjaga kontinuitas antar-target.
   const targets=game.targets.map(t=>({
     name:t.name,
     age:t.age,
@@ -963,13 +1005,13 @@ async function requestStory(action){
 
     'Gunakan narator murni sudut pandang orang ketiga. Jangan menyebut persona AI atau menjelaskan aturan di luar cerita.',
 
-    'Gunakan bahasa Indonesia gaul yang alami. Perbanyak dialog hidup, tetapi tetap pertahankan reaksi dan ketertarikan karakter secara realistis.',
+    'Gunakan bahasa Indonesia gaul yang alami. Perbanyak dialog hidup. Perkembangan ketertarikan harus mengikuti situasi dan hubungan antar-karakter.',
 
     'Semua karakter romantis adalah orang dewasa minimal 21 tahun.',
 
     'Hubungan berkembang realistis dari Stranger, Kenalan, TTM, lalu Kekasih.',
 
-    'Romansa berkembang bertahap. Adegan romantis harus mengikuti kenyamanan dan persetujuan karakter.',
+    'Romansa berkembang bertahap. Adegan intim harus mengikuti perkembangan hubungan dan persetujuan semua karakter.',
 
     'STATISTIK: statistik yang dikirim adalah kondisi sebelumnya. AI wajib menentukan statistik terbaru berdasarkan tindakan, respons karakter, situasi, kepribadian, kenyamanan, kepercayaan, dan perkembangan cerita. Perubahan harus logis. Jika tidak ada alasan berubah, pertahankan nilainya. Semua nilai harus 0-100. AI menentukan relationship terbaru dan stamina pemain juga. Berikan statistik terbaru untuk SEMUA karakter, termasuk yang tidak aktif.',
 
@@ -1021,7 +1063,6 @@ async function requestStory(action){
   }catch(err){
     flash(err.message||String(err));
     render();
-
   }finally{
     setBusy(false);
   }
